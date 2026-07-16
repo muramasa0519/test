@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>サービス提供体制強化加算Ⅱ 常勤換算Web入力</title>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
+  <style>
+    :root{--brand:#0f766e;--brand2:#0d9488;--bg:#f8fafc;--line:#cbd5e1;--text:#0f172a;--muted:#64748b;--bad:#dc2626;--ok:#15803d;--warn:#f59e0b;}
+    *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,"Segoe UI","Yu Gothic",Meiryo,sans-serif;background:var(--bg);color:var(--text)}
+    header{background:linear-gradient(135deg,var(--brand),var(--brand2));color:white;padding:24px 28px} h1{margin:0;font-size:24px} header p{margin:8px 0 0;opacity:.92}
+    main{padding:20px;max-width:1380px;margin:0 auto}.card{background:white;border:1px solid #e2e8f0;border-radius:14px;padding:18px;margin-bottom:16px;box-shadow:0 2px 10px rgba(15,23,42,.05)}
+    h2{font-size:18px;margin:0 0 12px}.grid{display:grid;grid-template-columns:repeat(4,minmax(180px,1fr));gap:12px}.grid3{display:grid;grid-template-columns:repeat(3,minmax(180px,1fr));gap:12px}.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}.field input,.field select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;font-size:14px;background:white}.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+    button{border:0;border-radius:9px;padding:10px 14px;font-weight:700;cursor:pointer;background:var(--brand);color:white}button.secondary{background:#334155}button.ghost{background:#e2e8f0;color:#0f172a}button.danger{background:#dc2626}button:disabled{opacity:.5;cursor:not-allowed}
+    table{width:100%;border-collapse:collapse;font-size:13px}th,td{border:1px solid var(--line);padding:7px;text-align:left;vertical-align:middle}th{background:#ecfdf5;color:#064e3b;position:sticky;top:0;z-index:1}td input,td select{width:100%;border:1px solid #e2e8f0;border-radius:6px;padding:6px;font-size:13px}.scroll{overflow:auto;max-height:520px;border:1px solid #e2e8f0;border-radius:10px}.right{text-align:right}.center{text-align:center}.muted{color:var(--muted);font-size:12px}.pill{display:inline-block;border-radius:999px;padding:4px 9px;font-size:12px;font-weight:700}.ok{background:#dcfce7;color:var(--ok)}.ng{background:#fee2e2;color:var(--bad)}.warn{background:#fef3c7;color:#92400e}.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.kpi{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:14px}.kpi .label{font-size:12px;color:var(--muted)}.kpi .val{font-size:24px;font-weight:800;margin-top:4px}.notice{background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:10px 12px;color:#92400e;font-size:13px;margin-top:10px}.hidden{display:none}
+    #monthlyTable{table-layout:auto;min-width:1850px}#monthlyTable th,#monthlyTable td{white-space:nowrap}#monthlyTable th:first-child,#monthlyTable td:first-child{min-width:180px}#monthlyTable th:nth-child(2),#monthlyTable td:nth-child(2){min-width:80px}#monthlyTable input[type=number]{min-width:92px;padding:8px 9px;font-size:14px;text-align:right}#monthlyTable td.right{min-width:88px;background:#f8fafc;font-variant-numeric:tabular-nums}
+    @media(max-width:900px){.grid,.grid3,.kpis{grid-template-columns:1fr}main{padding:12px}}
+  </style>
+</head>
+<body>
+  <header><h1>サービス提供体制強化加算Ⅱ 常勤換算Web入力</h1><p>職員登録・11か月分の勤務時間入力・介護福祉士割合判定・Excel出力をブラウザ上で行います。</p></header>
+  <main>
+    <section class="card">
+      <h2>基本設定</h2>
+      <div class="grid">
+        <div class="field"><label>事業所名</label><input id="officeName" value=""></div>
+        <div class="field"><label>サービス種別</label><input id="serviceType" value="通所介護"></div>
+        <div class="field"><label>算定対象年度</label><input id="targetYear" type="number" value="2026"></div>
+        <div class="field"><label>常勤職員の月所定勤務時間</label><input id="fullTimeHours" type="number" value="168" min="1" step="0.25"></div>
+      </div>
+      <div class="grid3" style="margin-top:12px">
+        <div class="field"><label>集計開始月</label><input id="startMonth" type="month" value="2025-04"></div>
+        <div class="field"><label>集計月数</label><input id="monthsCount" type="number" value="11" min="1" max="12"></div>
+        <div class="field"><label>作成者・担当者</label><input id="preparedBy" value=""></div>
+      </div>
+      <div class="notice">有給休暇時間は、非常勤職員の常勤換算対象時間から除外する設計です。常勤職員は常勤性を維持する前提で、月の換算数は最大1.00として扱います。</div>
+      <div class="actions"><button onclick="saveAll()">保存</button><button class="ghost" onclick="loadAll()">保存データ読込</button><button class="danger" onclick="resetAll()">全消去</button></div>
+    </section>
+
+    <section class="card">
+      <h2>職員登録</h2>
+      <div class="grid">
+        <div class="field"><label>氏名</label><input id="staffName" placeholder="例：山田 太郎"></div>
+        <div class="field"><label>職種</label><select id="role"><option>介護職員</option><option>生活相談員</option><option>看護職員</option><option>機能訓練指導員</option><option>管理者</option><option>その他</option></select></div>
+        <div class="field"><label>雇用区分</label><select id="employment"><option>常勤</option><option>非常勤</option></select></div>
+        <div class="field"><label>介護福祉士</label><select id="careWorker"><option value="○">○</option><option value="×">×</option></select></div>
+      </div>
+      <div class="actions"><button onclick="addStaff()">職員を追加</button></div>
+      <div class="scroll" style="margin-top:12px"><table id="staffTable"></table></div>
+    </section>
+
+    <section class="card">
+      <h2>月別勤務時間入力（11か月）</h2>
+      <p class="muted">実勤務時間、有給時間、除外時間を入力してください。入力枠を広げています。表が横に長い場合は、下部または横方向へスクロールして確認できます。</p>
+      <div class="scroll"><table id="monthlyTable"></table></div>
+    </section>
+
+    <section class="card">
+      <h2>判定サマリー</h2>
+      <div class="kpis">
+        <div class="kpi"><div class="label">介護職員 常勤換算平均</div><div class="val" id="avgFte">0.00</div></div>
+        <div class="kpi"><div class="label">介護福祉士 常勤換算平均</div><div class="val" id="avgCertifiedFte">0.00</div></div>
+        <div class="kpi"><div class="label">介護福祉士割合</div><div class="val" id="ratio">0.0%</div></div>
+        <div class="kpi"><div class="label">加算Ⅱ 判定</div><div class="val" id="judge"><span class="pill warn">未判定</span></div></div>
+      </div>
+      <div class="actions"><button onclick="exportExcel()">Excel出力</button><button class="secondary" onclick="exportJson()">バックアップJSON出力</button><label class="button ghost" style="display:inline-block;padding:10px 14px;border-radius:9px;background:#e2e8f0;font-weight:700;cursor:pointer">JSON読込<input type="file" accept="application/json" onchange="importJson(event)" class="hidden"></label></div>
+    </section>
+  </main>
+
+<script>
+const STORE_KEY='dayservice_fte_bonus2_app_v1';
+let staff=[]; let monthly={};
+function ymList(){const start=document.getElementById('startMonth').value||'2025-04';const count=Math.max(1,Math.min(12,Number(document.getElementById('monthsCount').value||11)));let [y,m]=start.split('-').map(Number);const arr=[];for(let i=0;i<count;i++){arr.push(`${y}-${String(m).padStart(2,'0')}`);m++;if(m>12){m=1;y++;}}return arr;}
+function fmt(n,d=2){return (Number(n)||0).toFixed(d)}
+function pct(n){return `${((Number(n)||0)*100).toFixed(1)}%`}
+function ensureMonthly(){const months=ymList(); staff.forEach(s=>{if(!monthly[s.id]) monthly[s.id]={}; months.forEach(ym=>{if(!monthly[s.id][ym]) monthly[s.id][ym]={work:0,paid:0,exclude:0};});});}
+function addStaff(){const name=document.getElementById('staffName').value.trim(); if(!name){alert('氏名を入力してください');return;} staff.push({id:'s'+Date.now()+Math.random().toString(16).slice(2),name,role:role.value,employment:employment.value,careWorker:careWorker.value}); document.getElementById('staffName').value=''; ensureMonthly(); renderAll(); saveAll(false);}
+function removeStaff(id){if(!confirm('この職員を削除しますか？'))return; staff=staff.filter(s=>s.id!==id); delete monthly[id]; renderAll(); saveAll(false);}
+function updateStaff(id,key,val){const s=staff.find(x=>x.id===id); if(s){s[key]=val; renderAll(); saveAll(false);}}
+function updateMonthly(id,ym,key,val){ensureMonthly(); monthly[id][ym][key]=Number(val)||0; renderAll(false); saveAll(false);}
+function fteFor(s,ym){const full=Number(fullTimeHours.value)||168; const v=(monthly[s.id]&&monthly[s.id][ym])?monthly[s.id][ym]:{work:0,paid:0,exclude:0}; const target=Math.max(0,(Number(v.work)||0)-(Number(v.paid)||0)-(Number(v.exclude)||0)); let f=target/full; if(s.employment==='常勤') f=Math.min(1, f); return {target,fte:f};}
+function calcSummary(){ensureMonthly();const months=ymList();let rows=months.map(ym=>{let all=0,cert=0;staff.filter(s=>s.role==='介護職員').forEach(s=>{const f=fteFor(s,ym).fte;all+=f;if(s.careWorker==='○')cert+=f;});return {ym,all,cert,ratio:all?cert/all:0};});const avgAll=rows.reduce((a,r)=>a+r.all,0)/(rows.length||1);const avgCert=rows.reduce((a,r)=>a+r.cert,0)/(rows.length||1);const ratio=avgAll?avgCert/avgAll:0;return {rows,avgAll,avgCert,ratio};}
+function renderStaff(){let html='<tr><th>No</th><th>氏名</th><th>職種</th><th>雇用区分</th><th>介護福祉士</th><th>操作</th></tr>';staff.forEach((s,i)=>{html+=`<tr><td class="center">${i+1}</td><td><input value="${esc(s.name)}" onchange="updateStaff('${s.id}','name',this.value)"></td><td><select onchange="updateStaff('${s.id}','role',this.value)">${opts(['介護職員','生活相談員','看護職員','機能訓練指導員','管理者','その他'],s.role)}</select></td><td><select onchange="updateStaff('${s.id}','employment',this.value)">${opts(['常勤','非常勤'],s.employment)}</select></td><td><select onchange="updateStaff('${s.id}','careWorker',this.value)">${opts(['○','×'],s.careWorker)}</select></td><td><button class="danger" onclick="removeStaff('${s.id}')">削除</button></td></tr>`});staffTable.innerHTML=html;}
+function renderMonthly(){ensureMonthly();const months=ymList();let html='<tr><th rowspan="2">職員</th><th rowspan="2">区分</th>';months.forEach(ym=>html+=`<th colspan="5" class="center">${ym}</th>`);html+='</tr><tr>';months.forEach(_=>html+='<th>実勤務</th><th>有給</th><th>除外</th><th>対象時間</th><th>換算</th>');html+='</tr>';staff.forEach(s=>{html+=`<tr><td>${esc(s.name)}<br><span class="muted">${esc(s.role)} ${s.careWorker==='○'?'介福':''}</span></td><td>${s.employment}</td>`;months.forEach(ym=>{const v=monthly[s.id][ym];const r=fteFor(s,ym);html+=`<td><input type="number" step="0.25" value="${v.work}" onchange="updateMonthly('${s.id}','${ym}','work',this.value)"></td><td><input type="number" step="0.25" value="${v.paid}" onchange="updateMonthly('${s.id}','${ym}','paid',this.value)"></td><td><input type="number" step="0.25" value="${v.exclude}" onchange="updateMonthly('${s.id}','${ym}','exclude',this.value)"></td><td class="right">${fmt(r.target,2)}</td><td class="right">${fmt(r.fte,2)}</td>`});html+='</tr>';});monthlyTable.innerHTML=html;}
+function renderSummary(){const s=calcSummary();avgFte.textContent=fmt(s.avgAll);avgCertifiedFte.textContent=fmt(s.avgCert);ratio.textContent=pct(s.ratio);judge.innerHTML=s.ratio>=0.5?'<span class="pill ok">50％以上・該当</span>':'<span class="pill ng">50％未満・要確認</span>';document.getElementById('ratio').style.color=s.ratio<0.5?'var(--bad)':'var(--ok)';}
+function renderAll(full=true){renderStaff(); if(full) renderMonthly(); renderSummary();}
+function opts(arr,val){return arr.map(x=>`<option ${x===val?'selected':''}>${x}</option>`).join('')}
+function esc(s){return String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function collect(){return {settings:{officeName:officeName.value,serviceType:serviceType.value,targetYear:targetYear.value,fullTimeHours:fullTimeHours.value,startMonth:startMonth.value,monthsCount:monthsCount.value,preparedBy:preparedBy.value},staff,monthly};}
+function apply(data){if(!data)return;Object.entries(data.settings||{}).forEach(([k,v])=>{if(document.getElementById(k))document.getElementById(k).value=v;});staff=data.staff||[];monthly=data.monthly||{};ensureMonthly();renderAll();}
+function saveAll(show=true){localStorage.setItem(STORE_KEY,JSON.stringify(collect())); if(show) alert('保存しました。');}
+function loadAll(){const d=localStorage.getItem(STORE_KEY); if(!d){alert('保存データがありません。');return;} apply(JSON.parse(d));}
+function resetAll(){if(confirm('入力データを全て消去しますか？')){staff=[];monthly={};localStorage.removeItem(STORE_KEY);renderAll();}}
+function exportJson(){const blob=new Blob([JSON.stringify(collect(),null,2)],{type:'application/json'});download(blob,'常勤換算入力データ.json');}
+function importJson(e){const f=e.target.files[0]; if(!f)return; const r=new FileReader(); r.onload=()=>{apply(JSON.parse(r.result)); saveAll(false);}; r.readAsText(f);}
+function aoaToSheet(wb,name,aoa){const ws=XLSX.utils.aoa_to_sheet(aoa);XLSX.utils.book_append_sheet(wb,ws,name);return ws;}
+function setWidth(ws,widths){ws['!cols']=widths.map(w=>({wch:w}));}
+function exportExcel(){
+  const months=ymList();
+  const full=Number(fullTimeHours.value)||168;
+  const sum=calcSummary();
+  const wb=XLSX.utils.book_new();
+  wb.Props={Title:'サービス提供体制強化加算Ⅱ_常勤換算計算表',Author:preparedBy.value||'',CreatedDate:new Date()};
+
+  const cell=(r,c)=>XLSX.utils.encode_cell({r:r-1,c:c-1});
+  const col=(c)=>XLSX.utils.encode_col(c-1);
+  const q=(name)=>`'${String(name).replace(/'/g,"''")}'`;
+  const setFormula=(ws,addr,formula,value,fmt)=>{ws[addr]={t:typeof value==='string'?'s':'n',f:formula,v:value}; if(fmt) ws[addr].z=fmt;};
+  const aoa=(name,data)=>{const ws=XLSX.utils.aoa_to_sheet(data); XLSX.utils.book_append_sheet(wb,ws,name); return ws;};
+  const setWidths=(ws,widths)=>{ws['!cols']=widths.map(w=>({wch:w}));};
+  const thin={style:'thin',color:{rgb:'9CC2E5'}};
+  const border={top:thin,bottom:thin,left:thin,right:thin};
+  const dark='1F4E78', light='DDEBF7', band='BDD7EE', input='FFF2CC', white='FFFFFF', green='E2F0D9', red='F4CCCC';
+  const st={
+    title:{font:{bold:true,color:{rgb:white},sz:14},fill:{fgColor:{rgb:dark}},alignment:{horizontal:'center',vertical:'center'},border},
+    header:{font:{bold:true,color:{rgb:white}},fill:{fgColor:{rgb:dark}},alignment:{horizontal:'center',vertical:'center',wrapText:true},border},
+    label:{font:{bold:true},fill:{fgColor:{rgb:light}},alignment:{horizontal:'center',vertical:'center',wrapText:true},border},
+    input:{fill:{fgColor:{rgb:input}},alignment:{horizontal:'right',vertical:'center'},border},
+    body:{alignment:{vertical:'center',wrapText:true},border},
+    center:{alignment:{horizontal:'center',vertical:'center',wrapText:true},border},
+    num:{alignment:{horizontal:'right',vertical:'center'},border,numFmt:'0.0000'},
+    pct:{alignment:{horizontal:'right',vertical:'center'},border,numFmt:'0.0%'},
+    ok:{font:{bold:true,color:{rgb:'375623'}},fill:{fgColor:{rgb:green}},alignment:{horizontal:'center'},border},
+    ng:{font:{bold:true,color:{rgb:'9C0006'}},fill:{fgColor:{rgb:red}},alignment:{horizontal:'center'},border}
+  };
+  function rangeStyle(ws, range, style){const r=XLSX.utils.decode_range(range); for(let R=r.s.r; R<=r.e.r; ++R){for(let C=r.s.c; C<=r.e.c; ++C){const a=XLSX.utils.encode_cell({r:R,c:C}); if(!ws[a]) ws[a]={t:'s',v:''}; ws[a].s=style;}}}
+  function rowStyle(ws, row, startCol, endCol, style){for(let c=startCol;c<=endCol;c++){const a=cell(row,c); if(!ws[a]) ws[a]={t:'s',v:''}; ws[a].s=style;}}
+  function colStyle(ws, colNo, startRow, endRow, style){for(let r=startRow;r<=endRow;r++){const a=cell(r,colNo); if(!ws[a]) ws[a]={t:'s',v:''}; ws[a].s=style;}}
+
+  const targetYearText = `${targetYear.value || ''}年度`;
+  const periodText = months.length ? `${Number(months[0].slice(5,7))}月 ～ ${Number(months[months.length-1].slice(5,7))}月` : '';
+  const monthLabels = months.map(ym => `${Number(ym.slice(5,7))}月`);
+  const staffRows = Math.max(staff.length, 100);
+  const monthlyLastRow = 7 + staffRows;
+  const dataStart = 8;
+  const dataEnd = dataStart + staffRows - 1;
+
+  // 使い方
+  const guide = [
+    ['サービス提供体制強化加算Ⅱ 常勤換算計算表（通所介護・デイサービス）'],
+    [],
+    ['入力手順'],
+    ['1','「職員名簿」に職員情報を入力します。介護福祉士は「〇」、該当しない場合は「×」を選択してください。'],
+    ['2','「月別入力_11か月」の対象月と常勤職員の月所定勤務時間を確認します。'],
+    ['3','月別入力シートの月間勤務時間を修正すると、常勤換算数・判定シート・届出用印刷様式が再計算されます。'],
+    ['4','「判定シート」で月別・11か月平均の介護福祉士割合と加算Ⅱ判定を確認します。'],
+    ['5','「届出用印刷様式」を印刷またはPDF化して、届出資料の添付に使用できます。'],
+    [],
+    ['注意事項'],
+    ['・常勤換算数は「月間勤務時間 ÷ 常勤職員の月所定勤務時間」で計算し、1人あたり最大1.00で表示しています。'],
+    ['・本ファイルはWeb入力データを、添付様式に合わせて出力する汎用様式です。指定権者の所定様式がある場合はその様式を優先してください。'],
+    ['・非常勤職員の有給休暇・欠勤・出張等は、常勤換算対象時間に含めない前提です。']
+  ];
+  const wsGuide=aoa('使い方',guide);
+  setWidths(wsGuide,[12,110]);
+  wsGuide['!merges']=[{s:{r:0,c:0},e:{r:0,c:1}}];
+  rangeStyle(wsGuide,'A1:B1',st.title); rangeStyle(wsGuide,'A3:B3',st.header); rangeStyle(wsGuide,'A4:B8',st.body); rangeStyle(wsGuide,'A10:B13',st.body); wsGuide['!rows']=[{hpt:24}];
+
+  // 職員名簿（添付様式に合わせた列構成）
+  const meibo=[['職員名簿'],[],['No','氏名','職種','常勤区分','介護福祉士','勤続10年以上','入職日','退職日','備考']];
+  for(let i=0;i<staffRows;i++){
+    const s=staff[i]||{};
+    meibo.push([i+1,s.name||'',s.role||'',s.employment||'',s.careWorker||'', '×', '', '', '']);
+  }
+  const wsMeibo=aoa('職員名簿',meibo);
+  wsMeibo['!merges']=[{s:{r:0,c:0},e:{r:0,c:8}}];
+  setWidths(wsMeibo,[6,28,16,12,14,14,14,14,24]);
+  rangeStyle(wsMeibo,'A1:I1',st.title); rowStyle(wsMeibo,3,1,9,st.header);
+  for(let r=4;r<=103;r++){rowStyle(wsMeibo,r,1,9,(r%2===0)?{...st.body,fill:{fgColor:{rgb:band}}}:st.body); wsMeibo[cell(r,1)].s=st.center; wsMeibo[cell(r,5)].s=st.center; wsMeibo[cell(r,6)].s=st.center;}
+  wsMeibo['!rows']=[{hpt:24},{hpt:8},{hpt:22}]; wsMeibo['!autofilter']={ref:'A3:I103'};
+
+  // 月別入力_11か月（添付様式同様、各月2列：月間勤務時間・常勤換算数）
+  const row1=['月別（11か月）勤務時間入力・常勤換算計算表'];
+  const row2=[];
+  const row3=['対象年度',targetYearText,'','対象期間',periodText];
+  const row4=['入力対象：黄色セル（月間勤務時間、常勤職員の月所定勤務時間）','','','',''];
+  months.forEach(()=>row4.push(full,'所定'));
+  const row5=[];
+  const row6=['No','氏名','職種','常勤区分','介護福祉士']; months.forEach(m=>row6.push(m,''));
+  const row7=['列1','列2','列3','列4','列5']; months.forEach((_,i)=>row7.push(i===0?'月間勤務時間':`月間勤務時間${6+i*2}`, i===0?'常勤換算数':`常勤換算数${7+i*2}`));
+  const monthlyAoa=[row1,row2,row3,row4,row5,row6,row7];
+  for(let i=0;i<staffRows;i++){
+    const s=staff[i]||{};
+    const row=[i+1,'','','',''];
+    months.forEach(ym=>{
+      if(s.id){const r=fteFor(s,ym); row.push(Number(fmt(r.target,2)), Number(fmt(r.fte,4)));}
+      else row.push('', '');
+    });
+    monthlyAoa.push(row);
+  }
+  const wsMonthly=aoa('月別入力_11か月',monthlyAoa);
+  wsMonthly['!merges']=[{s:{r:0,c:0},e:{r:0,c:4}}, ...months.map((_,i)=>({s:{r:5,c:5+i*2},e:{r:5,c:6+i*2}}))];
+  setWidths(wsMonthly,[6,28,16,12,14,...months.flatMap(()=>[14,13])]);
+  rangeStyle(wsMonthly,'A1:AA1',st.title); rangeStyle(wsMonthly,'A3:E4',st.body); rowStyle(wsMonthly,6,1,5+months.length*2,st.header); rowStyle(wsMonthly,7,1,5+months.length*2,st.header);
+  for(let r=8;r<=107;r++){rowStyle(wsMonthly,r,1,5+months.length*2,(r%2===0)?{...st.body,fill:{fgColor:{rgb:band}}}:st.body);} for(let mi=0;mi<months.length;mi++){const wc=6+mi*2, fc=7+mi*2; colStyle(wsMonthly,wc,4,107,st.input); colStyle(wsMonthly,fc,8,107,st.num); wsMonthly[cell(4,wc)].s=st.input; wsMonthly[cell(4,fc)].s=st.center;} wsMonthly['!autofilter']={ref:`A7:${col(5+months.length*2)}107`};
+  const meiboName=q('職員名簿');
+  for(let i=0;i<staffRows;i++){
+    const r=dataStart+i;
+    setFormula(wsMonthly,cell(r,2),`${meiboName}!B${r-4}`,staff[i]?.name||'');
+    setFormula(wsMonthly,cell(r,3),`${meiboName}!C${r-4}`,staff[i]?.role||'');
+    setFormula(wsMonthly,cell(r,4),`${meiboName}!D${r-4}`,staff[i]?.employment||'');
+    setFormula(wsMonthly,cell(r,5),`${meiboName}!E${r-4}`,staff[i]?.careWorker||'');
+    months.forEach((ym,mi)=>{
+      const workCol=6+mi*2;
+      const fteCol=workCol+1;
+      const workAddr=cell(r,workCol);
+      const fteAddr=cell(r,fteCol);
+      const s=staff[i];
+      const rcalc=s?fteFor(s,ym):{target:0,fte:0};
+      setFormula(wsMonthly,fteAddr,`IF(${workAddr}="", "", MIN(1,${workAddr}/${cell(4,workCol)}))`,s?Number(fmt(rcalc.fte,4)):'','0.0000');
+    });
+  }
+
+  // 判定シート（添付様式に合わせた集計表）
+  const judgeAoa=[
+    ['サービス提供体制強化加算Ⅱ 判定シート'],[],
+    ['対象年度',targetYearText],
+    ['判定基準','介護福祉士割合 50%以上'],
+    ['対象サービス',`${serviceType.value || '通所介護'}（デイサービス）`],
+    ['加算区分','サービス提供体制強化加算Ⅱ'],
+    ['11か月平均判定',sum.ratio>=0.5?'可':'不可'],
+    ['備考','前年度11か月平均にも対応'],[],
+    ['月','介護職員 常勤換算数','介護福祉士 常勤換算数','介護福祉士割合','判定']
+  ];
+  months.forEach((ym,i)=>judgeAoa.push([monthLabels[i],Number(fmt(sum.rows[i].all)),Number(fmt(sum.rows[i].cert)),sum.rows[i].ratio,sum.rows[i].ratio>=0.5?'可':'不可']));
+  judgeAoa.push(['11か月平均',Number(fmt(sum.avgAll)),Number(fmt(sum.avgCert)),sum.ratio,sum.ratio>=0.5?'可':'不可']);
+  const wsJudge=aoa('判定シート',judgeAoa);
+  wsJudge['!merges']=[{s:{r:0,c:0},e:{r:0,c:4}}];
+  setWidths(wsJudge,[16,26,28,18,12,4,4,4,4]);
+  rangeStyle(wsJudge,'A1:E1',st.title); rangeStyle(wsJudge,'A3:A8',st.label); rangeStyle(wsJudge,'B3:E8',st.body); rowStyle(wsJudge,10,1,5,st.header);
+  for(let r=11;r<=22;r++){rowStyle(wsJudge,r,1,5,st.body); wsJudge[cell(r,2)].s=st.num; wsJudge[cell(r,3)].s=st.num; wsJudge[cell(r,4)].s=st.pct;}
+  const monthlyName=q('月別入力_11か月');
+  const roleRange=`${monthlyName}!$C$${dataStart}:$C$${dataEnd}`;
+  const certRange=`${monthlyName}!$E$${dataStart}:$E$${dataEnd}`;
+  months.forEach((ym,mi)=>{
+    const jr=11+mi;
+    const fteCol=7+mi*2;
+    const fteRange=`${monthlyName}!$${col(fteCol)}$${dataStart}:$${col(fteCol)}$${dataEnd}`;
+    setFormula(wsJudge,cell(jr,1),`${monthlyName}!${cell(6,6+mi*2)}`,monthLabels[mi]);
+    setFormula(wsJudge,cell(jr,2),`SUMIF(${roleRange},"介護職員",${fteRange})`,Number(fmt(sum.rows[mi].all)),'0.0000');
+    setFormula(wsJudge,cell(jr,3),`SUMIFS(${fteRange},${roleRange},"介護職員",${certRange},"○")`,Number(fmt(sum.rows[mi].cert)),'0.0000');
+    setFormula(wsJudge,cell(jr,4),`IF(${cell(jr,2)}=0,"",${cell(jr,3)}/${cell(jr,2)})`,sum.rows[mi].ratio,'0.0%');
+    setFormula(wsJudge,cell(jr,5),`IF(${cell(jr,4)}>=0.5,"可","不可")`,sum.rows[mi].ratio>=0.5?'可':'不可');
+  });
+  const avgRow=11+months.length;
+  setFormula(wsJudge,'B7',`IF(D${avgRow}>=0.5,"可","不可")`,sum.ratio>=0.5?'可':'不可'); wsJudge['B7'].s=sum.ratio>=0.5?st.ok:st.ng;
+  setFormula(wsJudge,cell(avgRow,2),`AVERAGE(B11:B${avgRow-1})`,Number(fmt(sum.avgAll)),'0.0000');
+  setFormula(wsJudge,cell(avgRow,3),`AVERAGE(C11:C${avgRow-1})`,Number(fmt(sum.avgCert)),'0.0000');
+  setFormula(wsJudge,cell(avgRow,4),`IF(${cell(avgRow,2)}=0,"",${cell(avgRow,3)}/${cell(avgRow,2)})`,sum.ratio,'0.0%');
+  setFormula(wsJudge,cell(avgRow,5),`IF(${cell(avgRow,4)}>=0.5,"可","不可")`,sum.ratio>=0.5?'可':'不可'); wsJudge[cell(avgRow,1)].s={...st.body,fill:{fgColor:{rgb:green}},font:{bold:true}}; wsJudge[cell(avgRow,2)].s={...st.num,fill:{fgColor:{rgb:green}},font:{bold:true}}; wsJudge[cell(avgRow,3)].s={...st.num,fill:{fgColor:{rgb:green}},font:{bold:true}}; wsJudge[cell(avgRow,4)].s={...st.pct,fill:{fgColor:{rgb:green}},font:{bold:true}}; wsJudge[cell(avgRow,5)].s=sum.ratio>=0.5?st.ok:st.ng;
+
+  // 届出用印刷様式（添付様式に合わせた構成）
+  const todaySerial = Math.floor((Date.now() - Date.UTC(1899,11,30))/(24*60*60*1000));
+  const printAoa=[
+    ['サービス提供体制強化加算Ⅱ 常勤換算計算表（届出用）'],[],
+    ['事業所名',officeName.value,'サービス種類',serviceType.value||'通所介護','','作成日',todaySerial],
+    ['対象年度',targetYearText,'加算区分','サービス提供体制強化加算Ⅱ','','判定基準','介護福祉士50%以上'],
+    ['11か月平均 介護職員常勤換算数',Number(fmt(sum.avgAll)),'11か月平均 介護福祉士常勤換算数',Number(fmt(sum.avgCert)),'11か月平均 介護福祉士割合',sum.ratio,'判定',sum.ratio>=0.5?'可':'不可'],
+    [],[],
+    ['月','介護職員 常勤換算数','介護福祉士 常勤換算数','介護福祉士割合','判定']
+  ];
+  months.forEach((ym,i)=>printAoa.push([monthLabels[i],Number(fmt(sum.rows[i].all)),Number(fmt(sum.rows[i].cert)),sum.rows[i].ratio,sum.rows[i].ratio>=0.5?'可':'不可']));
+  printAoa.push([],[],['確認欄'],['管理者確認','','','','作成者',preparedBy.value,'確認日',''],[],['備考'],[],['※本様式は内部確認・添付資料用の汎用レイアウトです。指定権者所定様式がある場合は指定様式を優先してください。']);
+  const wsPrint=aoa('届出用印刷様式',printAoa);
+  wsPrint['!merges']=[{s:{r:0,c:0},e:{r:0,c:7}},{s:{r:22,c:0},e:{r:22,c:7}},{s:{r:25,c:0},e:{r:25,c:7}},{s:{r:27,c:0},e:{r:27,c:7}}];
+  setWidths(wsPrint,[22,16,28,16,24,16,14,14]);
+  rangeStyle(wsPrint,'A1:H1',st.title); rangeStyle(wsPrint,'A3:A5',st.label); rangeStyle(wsPrint,'C3:C5',st.label); rangeStyle(wsPrint,'F3:G5',st.label); rangeStyle(wsPrint,'B3:B5',st.body); rangeStyle(wsPrint,'D3:D5',st.body); rangeStyle(wsPrint,'H3:H5',st.body); rowStyle(wsPrint,8,1,5,st.header); for(let r=9;r<=19;r++){rowStyle(wsPrint,r,1,5,st.body); wsPrint[cell(r,2)].s=st.num; wsPrint[cell(r,3)].s=st.num; wsPrint[cell(r,4)].s=st.pct;} rangeStyle(wsPrint,'A23:H23',st.label); rangeStyle(wsPrint,'A24:H28',st.body);
+  wsPrint['!margins']={left:0.35,right:0.35,top:0.55,bottom:0.55,header:0.25,footer:0.25};
+  wsPrint['!printHeader'] = [1, 1];
+  const judgeName=q('判定シート');
+  setFormula(wsPrint,'B4',`${judgeName}!B3`,targetYearText);
+  setFormula(wsPrint,'B5',`${judgeName}!${cell(avgRow,2)}`,Number(fmt(sum.avgAll)),'0.0000');
+  setFormula(wsPrint,'D5',`${judgeName}!${cell(avgRow,3)}`,Number(fmt(sum.avgCert)),'0.0000');
+  setFormula(wsPrint,'F5',`${judgeName}!${cell(avgRow,4)}`,sum.ratio,'0.0%');
+  setFormula(wsPrint,'H5',`${judgeName}!${cell(avgRow,5)}`,sum.ratio>=0.5?'可':'不可');
+  months.forEach((ym,mi)=>{
+    const pr=9+mi;
+    const jr=11+mi;
+    setFormula(wsPrint,cell(pr,1),`${judgeName}!${cell(jr,1)}`,monthLabels[mi]);
+    setFormula(wsPrint,cell(pr,2),`${judgeName}!${cell(jr,2)}`,Number(fmt(sum.rows[mi].all)),'0.0000');
+    setFormula(wsPrint,cell(pr,3),`${judgeName}!${cell(jr,3)}`,Number(fmt(sum.rows[mi].cert)),'0.0000');
+    setFormula(wsPrint,cell(pr,4),`${judgeName}!${cell(jr,4)}`,sum.rows[mi].ratio,'0.0%');
+    setFormula(wsPrint,cell(pr,5),`${judgeName}!${cell(jr,5)}`,sum.rows[mi].ratio>=0.5?'可':'不可');
+  });
+
+  // リスト（プルダウン用）
+  const listAoa=[['職種','常勤区分','介護福祉士','勤続10年以上'],['介護職員','常勤','○','○'],['生活相談員','非常勤','×','×'],['看護職員','','',''],['機能訓練指導員','','',''],['管理者','','',''],['その他','','','']];
+  const wsList=aoa('リスト',listAoa);
+  setWidths(wsList,[18,12,12,16]); rowStyle(wsList,1,1,4,st.header); rangeStyle(wsList,'A2:D8',st.body);
+
+  // 表示形式・再計算設定
+  [wsJudge,wsPrint].forEach(ws=>{
+    Object.keys(ws).forEach(a=>{ if(ws[a] && ws[a].z===undefined && /^[A-Z]+\d+$/.test(a)){ /* noop */ } });
+  });
+  if(wsPrint['G3']) wsPrint['G3'].z='yyyy/m/d';
+  wb.Workbook = wb.Workbook || {};
+  wb.Workbook.CalcPr = {calcMode:'auto'};
+
+  XLSX.writeFile(wb,`サービス提供体制強化加算Ⅱ_常勤換算計算表_${officeName.value||'出力'}.xlsx`);
+}
+function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
+['officeName','serviceType','targetYear','fullTimeHours','startMonth','monthsCount','preparedBy'].forEach(id=>document.getElementById(id).addEventListener('change',()=>{ensureMonthly();renderAll();saveAll(false);}));
+loadAll(); if(staff.length===0){staff=[{id:'s1',name:'山田 太郎',role:'介護職員',employment:'常勤',careWorker:'○'},{id:'s2',name:'佐藤 花子',role:'介護職員',employment:'非常勤',careWorker:'×'}];ensureMonthly();renderAll();}
+</script>
+</body>
+</html>
